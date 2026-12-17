@@ -22,8 +22,6 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
   label { display:block; font-size:.9rem; color:var(--mute); margin:10px 0 4px; }
   input, select { width:100%; font-size:1.05rem; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); }
-  input[type="date"] { -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; display:block; min-height:46px; text-align:left; }
-  input[type="date"]::-webkit-date-and-time-value { text-align:left; }
   .row { display:flex; gap:10px; } .row > div { flex:1; min-width:0; }
   .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
   .seg button { flex:1; padding:10px; font-size:1rem; border:0; background:transparent; color:var(--ink); }
@@ -64,8 +62,8 @@
 
     <div id="datesBox">
       <div class="row">
-        <div><label for="dob">Ημ. γέννησης</label><input type="date" id="dob"></div>
-        <div><label for="dom">Ημ. μέτρησης</label><input type="date" id="dom"></div>
+        <div><label for="dob">Ημ. γέννησης</label><input type="text" id="dob" inputmode="numeric" placeholder="ΗΗ/ΜΜ/ΕΕΕΕ" maxlength="10"></div>
+        <div><label for="dom">Ημ. μέτρησης</label><input type="text" id="dom" inputmode="numeric" placeholder="ΗΗ/ΜΜ/ΕΕΕΕ" maxlength="10"></div>
       </div>
     </div>
     <div id="ageBox" class="hidden">
@@ -173,15 +171,36 @@ if (typeof document !== "undefined") (function () {
     $("datesBox").classList.toggle("hidden", state.mode !== "dates");
     $("ageBox").classList.toggle("hidden", state.mode !== "age");
   });
-  var today = new Date(); $("dom").value = isoLocal(today);
-  function isoLocal(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var today = new Date();
+  $("dom").value = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
+  // Ευρωπαϊκή μορφή ΗΗ/ΜΜ/ΕΕΕΕ, με αυτόματες καθέτους όσο πληκτρολογείς
+  ["dob", "dom"].forEach(function (id) { $(id).addEventListener("input", function (e) {
+    if (e.inputType && e.inputType.indexOf("delete") === 0) return;
+    var v = this.value.replace(/[.\-\s]/g, "/").replace(/[^0-9\/]/g, "").replace(/\/{2,}/g, "/");
+    if (/^\d{2}$/.test(v) || /^\d{1,2}\/\d{2}$/.test(v)) v += "/";
+    if (/^\d{3}$/.test(v)) v = v.slice(0, 2) + "/" + v.slice(2);
+    if (/^\d{1,2}\/\d{3}$/.test(v)) v = v.slice(0, -1) + "/" + v.slice(-1);
+    this.value = v;
+  }); });
+  function parseEU(s) { // επιστρέφει ημέρα UTC ή NaN
+    var m = s.trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/);
+    if (!m) return NaN;
+    var d = +m[1], mo = +m[2], y = +m[3]; if (y < 100) y += 2000;
+    var t = Date.UTC(y, mo - 1, d), c = new Date(t);
+    if (c.getUTCFullYear() !== y || c.getUTCMonth() !== mo - 1 || c.getUTCDate() !== d) return NaN;
+    return t / 86400000;
+  }
   function num(id) { var v = $(id).value.trim().replace(",", "."); return v === "" ? NaN : Number(v); }
-  function utcDay(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
 
   function chronoDays() {
     if (state.mode === "dates") {
-      if (!$("dob").value || !$("dom").value) return NaN;
-      return utcDay($("dom").value) - utcDay($("dob").value);
+      var b = $("dob").value, m = $("dom").value;
+      var db = parseEU(b), dm = parseEU(m);
+      if (isNaN(db) || isNaN(dm)) {
+        if ((isNaN(db) && b.length >= 10) || (isNaN(dm) && m.length >= 10)) throw new Error("Μη έγκυρη ημερομηνία (μορφή ΗΗ/ΜΜ/ΕΕΕΕ).");
+        return NaN;
+      }
+      return dm - db;
     }
     var y = num("ay"), m = num("am"), d = num("ad");
     if (isNaN(y) && isNaN(m) && isNaN(d)) return NaN;
@@ -208,9 +227,10 @@ if (typeof document !== "undefined") (function () {
 
   function update() {
     state.winManual = false;
-    var out = $("out"), hc = num("hc"), cd = chronoDays();
+    var out = $("out"), hc = num("hc"), cd;
     var html = "", point = null;
     try {
+      cd = chronoDays();
       if (isNaN(cd)) throw new Error("");
       if (cd < 0) throw new Error("Η ημερομηνία μέτρησης είναι πριν τη γέννηση.");
       var gaw = num("gaw"), gad = num("gad") || 0, useDays = cd, corrNote = "";
