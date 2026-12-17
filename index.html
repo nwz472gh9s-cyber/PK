@@ -13,7 +13,8 @@
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:640px; margin:0 auto; padding:12px 14px 40px; }
-  h1 { font-size:1.25rem; margin:8px 0 4px; }
+  h1 { font-size:1.35rem; font-weight:600; letter-spacing:.01em; margin:22px 4px 4px; line-height:1.25; }
+  .tag { color:var(--mute); font-size:.95rem; margin:0 4px 20px; }
   .sub { color:var(--mute); font-size:.9rem; margin:0 0 12px; }
   .foot { font-size:.8rem; color:var(--mute); margin:4px 4px 0; }
   details + details { margin-top:4px; }
@@ -45,7 +46,8 @@
 </head>
 <body>
 <main>
-  <h1>Περίμετρος κεφαλής για την ηλικία (ΠΟΥ, 0–5 ετών)</h1>
+  <h1>Περίμετρος κεφαλής</h1>
+  <p class="tag">Πρότυπα ΠΟΥ · 0–5 ετών</p>
 
   <form class="card" id="f" autocomplete="off" onsubmit="return false">
     <label>Φύλο</label>
