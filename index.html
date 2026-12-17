@@ -21,6 +21,8 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
   label { display:block; font-size:.9rem; color:var(--mute); margin:10px 0 4px; }
   input, select { width:100%; font-size:1.05rem; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); }
+  input[type="date"] { -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; display:block; min-height:46px; text-align:left; }
+  input[type="date"]::-webkit-date-and-time-value { text-align:left; }
   .row { display:flex; gap:10px; } .row > div { flex:1; min-width:0; }
   .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
   .seg button { flex:1; padding:10px; font-size:1rem; border:0; background:transparent; color:var(--ink); }
