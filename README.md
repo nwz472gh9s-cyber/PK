@@ -1,1 +1,19 @@
-# PK
+# Περίμετρος κεφαλής κατά ΠΟΥ (0–5 ετών)
+
+Υπολογιστής z-score και εκατοστημορίου περιμέτρου κεφαλής για την ηλικία, με τη μέθοδο LMS και τους επίσημους ημερήσιους πίνακες των WHO Child Growth Standards.
+
+**Μη πιστοποιημένο εργαλείο.** Βοήθημα για εκπαίδευση και γρήγορο έλεγχο, όχι ιατροτεχνολογικό προϊόν.
+
+Η σελίδα είναι ένα μόνο αρχείο (`index.html`). Δεν στέλνει και δεν αποθηκεύει δεδομένα: όλοι οι υπολογισμοί γίνονται τοπικά στον browser, και η πολιτική ασφαλείας (CSP) της σελίδας μπλοκάρει κάθε σύνδεση στο διαδίκτυο.
+
+## Δεδομένα και επαλήθευση
+
+Οι τιμές L, M, S (ημέρες 0–1826) προέρχονται από το αρχείο `data-raw/growthstandards/hcanthro.txt` του επίσημου πακέτου [WorldHealthOrganization/anthro](https://github.com/WorldHealthOrganization/anthro) (GPL-3). Για την περίμετρο κεφαλής L = 1, άρα z = (X/M − 1)/S. Οι τιμές ελέγχθηκαν έναντι των δημοσιευμένων μηνιαίων πινάκων z-score του ΠΟΥ (0–60 μήνες, δύο φύλα): 853/854 τιμές SD συμπίπτουν στο 0,1 cm (η μία διαφορά είναι οριακή στρογγυλοποίηση).
+
+## Βιβλιογραφία
+
+1. WHO Multicentre Growth Reference Study Group. WHO Child Growth Standards: Head circumference-for-age… Methods and development. Geneva: WHO; 2007.
+2. WHO MGRS Group. WHO Child Growth Standards based on length/height, weight and age. Acta Paediatr Suppl. 2006;450:76–85. PMID 16817681.
+3. de Onis M, et al. The WHO Multicentre Growth Reference Study: planning, study design, and methodology. Food Nutr Bull. 2004;25(1 Suppl):S15–26. PMID 15069916.
+4. Cole TJ, Green PJ. Smoothing reference centile curves: the LMS method and penalized likelihood. Stat Med. 1992;11:1305–19. PMID 1518992.
+5. Ashwal S, et al. Practice parameter: evaluation of the child with microcephaly. Neurology. 2009;73:887–97. PMID 19752457.
