@@ -135,7 +135,7 @@
     </ol>
     </details>
   </section>
-  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 1.4.</p>
+  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 1.5.</p>
   </div>
   </div>
 </main>
@@ -300,7 +300,7 @@ if (typeof document !== "undefined") (function () {
     sd: [{ z: -3, t: "−3", c: "mute", d: 1 }, { z: -2, t: "−2", c: "bad" }, { z: 0, t: "0", c: "acc", w: 2 }, { z: 2, t: "+2", c: "bad" }, { z: 3, t: "+3", c: "mute", d: 1 }],
     pc: [{ z: -1.880794, t: "3", c: "bad" }, { z: -1.036433, t: "15", c: "mute", d: 1 }, { z: 0, t: "50", c: "acc", w: 2 }, { z: 1.036433, t: "85", c: "mute", d: 1 }, { z: 1.880794, t: "97", c: "bad" }]
   };
-  var WINS = { m6: { a: 0, b: 183, step: 1, ds: 1 }, y2: { a: 0, b: 730, step: 3, ds: 3 }, y5: { a: 730, b: 1826, step: 6, ds: 7 } };
+  var WINS = { m6: { a: 0, b: 183, step: 1, ds: 1, minor: 7 }, y2: { a: 0, b: 730, step: 3, ds: 3, minorM: 1 }, y5: { a: 730, b: 1826, step: 6, ds: 7, minorM: 1 } };
   var lastPoint = null;
   function autoWin(day) { return day <= 183 ? "m6" : day <= 730 ? "y2" : "y5"; }
   function drawChart(point) {
@@ -320,7 +320,11 @@ if (typeof document !== "undefined") (function () {
     var Y = function (v) { return mt + (H - mt - mb) * (1 - (v - yMin) / (yMax - yMin)); };
     var css = getComputedStyle(document.documentElement);
     var line = css.getPropertyValue("--line"), mute = css.getPropertyValue("--mute"), acc = css.getPropertyValue("--acc"), bad = css.getPropertyValue("--bad");
-    var g = "", ystep = (yMax - yMin) > 14 ? 2 : 1;
+    var g = "", ystep = (yMax - yMin) > 14 ? 2 : 1, ymin = ystep / 2;
+    var minorCol = "' stroke='" + line + "' stroke-opacity='0.5' stroke-width='0.8'/>";
+    for (var vm = Math.ceil(yMin / ymin) * ymin; vm <= yMax; vm += ymin) if (Math.abs(vm / ystep - Math.round(vm / ystep)) > 1e-6) g += "<line x1='" + ml + "' x2='" + (W - mr) + "' y1='" + Y(vm) + "' y2='" + Y(vm) + minorCol;
+    if (w.minor) { for (var dm = a; dm <= b; dm += w.minor) g += "<line x1='" + X(dm) + "' x2='" + X(dm) + "' y1='" + mt + "' y2='" + (H - mb) + minorCol; }
+    if (w.minorM) { for (var mm = Math.round(a / DAYS_PER_MONTH); mm * DAYS_PER_MONTH <= b + 1; mm += w.minorM) if (mm % w.step) { var xm = X(Math.round(mm * DAYS_PER_MONTH)); g += "<line x1='" + xm + "' x2='" + xm + "' y1='" + mt + "' y2='" + (H - mb) + minorCol; } }
     for (var v = Math.ceil(yMin / ystep) * ystep; v <= yMax; v += ystep) g += "<line x1='" + ml + "' x2='" + (W - mr) + "' y1='" + Y(v) + "' y2='" + Y(v) + "' stroke='" + line + "' stroke-width='1'/><text x='" + (ml - 6) + "' y='" + (Y(v) + 5) + "' font-size='15' text-anchor='end' fill='" + mute + "'>" + v + "</text>";
     for (var mo = Math.round(a / DAYS_PER_MONTH); mo * DAYS_PER_MONTH <= b + 1; mo += w.step) { var x = X(Math.min(b, Math.round(mo * DAYS_PER_MONTH))); g += "<line x1='" + x + "' x2='" + x + "' y1='" + mt + "' y2='" + (H - mb) + "' stroke='" + line + "' stroke-width='1'/><text x='" + x + "' y='" + (H - mb + 17) + "' font-size='15' text-anchor='middle' fill='" + mute + "'>" + mo + "</text>"; }
     g += "<text x='" + ((W + ml) / 2) + "' y='" + (H - 4) + "' font-size='15' text-anchor='middle' fill='" + mute + "'>Ηλικία (μήνες)</text>";
