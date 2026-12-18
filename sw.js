@@ -1,5 +1,5 @@
 /* Λειτουργία χωρίς σήμα: κρατά αντίγραφο της σελίδας στη συσκευή. Δεν αποθηκεύει δεδομένα ασθενών. */
-const CACHE = "pk-v2.2";
+const CACHE = "pk-v3.0";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
