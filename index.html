@@ -108,6 +108,10 @@
   </div>
   <div class="colR">
   <section class="card">
+    <div class="seg" id="scaleSeg" style="margin-bottom:8px">
+      <button type="button" data-v="pc" aria-pressed="true">Εκατοστιαίες θέσεις</button>
+      <button type="button" data-v="sd" aria-pressed="false">SD (z-score)</button>
+    </div>
     <div class="seg" id="winSeg" style="margin-bottom:8px">
       <button type="button" data-v="m6" aria-pressed="false">0–6 μηνών</button>
       <button type="button" data-v="y2" aria-pressed="true">0–2 ετών</button>
@@ -118,7 +122,7 @@
 
   <section class="card">
     <details><summary>Μέθοδος</summary>
-    <p class="note">Για την περίμετρο κεφαλής ο WHO δίνει L = 1 σε όλες τις ηλικίες, οπότε z = (X/M − 1)/S, όπου M η διάμεσος και S ο συντελεστής διακύμανσης για το φύλο και την ακριβή ηλικία σε ημέρες (0–1826). Το εκατοστημόριο είναι Φ(z). Ηλικία σε μήνες μετατρέπεται σε ημέρες ×30,4375 (όπως στο WHO Anthro) και για κλασματικές ημέρες γίνεται γραμμική παρεμβολή μεταξύ γειτονικών ημερών. Τιμές |z| &gt; 5 σημαίνονται ως πιθανό σφάλμα μέτρησης ή καταχώρισης, όπως στο WHO Anthro. Όρια ερμηνείας: μικροκεφαλία &lt; −2 SD, σοβαρή μικροκεφαλία &lt; −3 SD, μακροκεφαλία &gt; +2 SD.</p>
+    <p class="note">Για την περίμετρο κεφαλής ο WHO δίνει L = 1 σε όλες τις ηλικίες, οπότε z = (X/M − 1)/S, όπου M η διάμεσος και S ο συντελεστής διακύμανσης για το φύλο και την ακριβή ηλικία σε ημέρες (0–1826). Το εκατοστημόριο είναι Φ(z). Ηλικία σε μήνες μετατρέπεται σε ημέρες ×30,4375 (όπως στο WHO Anthro) και για κλασματικές ημέρες γίνεται γραμμική παρεμβολή μεταξύ γειτονικών ημερών. Τιμές |z| &gt; 5 σημαίνονται ως πιθανό σφάλμα μέτρησης ή καταχώρισης, όπως στο WHO Anthro. Εκατοστιαίες θέσεις στην καμπύλη: 3η, 15η, 50ή, 85η, 97η (όπως στα διαγράμματα εκατοστιαίων θέσεων του WHO). Η 3η και η 97η ε.θ. αντιστοιχούν σε z ≈ ±1,88, όχι ±2. Όρια ερμηνείας: μικροκεφαλία &lt; −2 SD, σοβαρή μικροκεφαλία &lt; −3 SD, μακροκεφαλία &gt; +2 SD.</p>
     <p class="note">Δεδομένα: επίσημοι πίνακες LMS του WHO (αρχείο hcanthro.txt του πακέτου WHO anthro, github.com/WorldHealthOrganization/anthro). Ελέγχθηκαν έναντι των δημοσιευμένων μηνιαίων πινάκων z-score του WHO (0–60 μήνες, και τα δύο φύλα).</p>
     </details>
     <details><summary>Βιβλιογραφία</summary>
@@ -131,7 +135,7 @@
     </ol>
     </details>
   </section>
-  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 1.3.</p>
+  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 1.4.</p>
   </div>
   </div>
 </main>
@@ -174,14 +178,14 @@ if (typeof module !== "undefined") { module.exports = { HCZ: HCZ, WHO: WHO }; }
 
 if (typeof document !== "undefined") (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var state = { sex: 1, mode: "dates", win: "y2", winManual: false };
+  var state = { sex: 1, mode: "dates", win: "y2", winManual: false, scale: "pc" };
   var DAYS_PER_MONTH = 30.4375;
 
   function seg(id, key, after) {
     var btns = $(id).querySelectorAll("button");
     btns.forEach(function (b) { b.addEventListener("click", function () {
       btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      state[key] = key === "sex" ? +b.dataset.v : b.dataset.v; if (after) after(); update();
+      state[key] = key === "sex" ? +b.dataset.v : b.dataset.v; if (after) after(); state.winManual = false; update();
     }); });
   }
   seg("sexSeg", "sex");
@@ -244,7 +248,6 @@ if (typeof document !== "undefined") (function () {
   function pctText(p) { if (p < 0.1) return "&lt; 0,1"; if (p > 99.9) return "&gt; 99,9"; return f1(p); }
 
   function update() {
-    state.winManual = false;
     var out = $("out"), hc = num("hc"), cd;
     var html = "", point = null;
     try {
@@ -272,12 +275,20 @@ if (typeof document !== "undefined") (function () {
       else if (r.z > 3) { cls = "bad"; txt = "> +3 SD: μακροκεφαλία."; }
       else if (r.z > 2) { cls = "warn"; txt = "> +2 SD: μακροκεφαλία."; }
       html += "<div class='res'><div><div class='k'>z-score</div><div class='big'>" + f2(r.z) + "</div></div>" +
-              "<div><div class='k'>Εκατοστημόριο</div><div class='big'>" + pctText(r.pct) + "</div></div></div>";
+              "<div><div class='k'>Εκατοστιαία θέση (ε.θ.)</div><div class='big'>" + pctText(r.pct) + "</div></div></div>";
+      if (r.pct < 3) { txt += " Κάτω από την 3η ε.θ."; if (cls === "ok") cls = "warn"; }
+      else if (r.pct > 97) { txt += " Πάνω από την 97η ε.θ."; if (cls === "ok") cls = "warn"; }
       html += "<div class='interp " + cls + "'>" + txt + "</div>";
       if (r.flag) html += "<p class='err'>|z| &gt; 5: έλεγξε τη μέτρηση και την καταχώριση.</p>";
       html += "<p class='note'>" + (state.sex === 1 ? "Αγόρι" : "Κορίτσι") + " · " + (corrNote || ("Ηλικία: " + fmtAge(cd))) + "<br>LMS WHO (ημέρα " + (Math.round(r.day * 10) / 10) + "): L = 1, M = " + r.M.toFixed(4) + ", S = " + r.S.toFixed(5) + "</p>";
-      html += "<table><caption class='k'>cm ανά SD για αυτή την ηλικία</caption><tr><th>−3</th><th>−2</th><th>−1</th><th>0</th><th>+1</th><th>+2</th><th>+3</th></tr><tr>" +
-              [-3, -2, -1, 0, 1, 2, 3].map(function (k) { return "<td>" + f1(r.sd[k]) + "</td>"; }).join("") + "</tr></table>";
+      if (state.scale === "pc") {
+        var P = [[3, -1.880794], [15, -1.036433], [50, 0], [85, 1.036433], [97, 1.880794]];
+        html += "<table><caption class='k'>cm ανά ε.θ. για αυτή την ηλικία</caption><tr>" + P.map(function (q) { return "<th>" + q[0] + "η</th>"; }).join("") + "</tr><tr>" +
+                P.map(function (q) { return "<td>" + f1(r.M * (1 + r.S * q[1])) + "</td>"; }).join("") + "</tr></table>";
+      } else {
+        html += "<table><caption class='k'>cm ανά SD για αυτή την ηλικία</caption><tr><th>−3</th><th>−2</th><th>−1</th><th>0</th><th>+1</th><th>+2</th><th>+3</th></tr><tr>" +
+                [-3, -2, -1, 0, 1, 2, 3].map(function (k) { return "<td>" + f1(r.sd[k]) + "</td>"; }).join("") + "</tr></table>";
+      }
       out.innerHTML = html;
     } catch (e) {
       out.innerHTML = e.message ? "<p class='err'>" + e.message + "</p>" : "<p class='note'>Συμπλήρωσε ηλικία και περίμετρο κεφαλής.</p>";
@@ -285,6 +296,10 @@ if (typeof document !== "undefined") (function () {
     drawChart(point);
   }
 
+  var LINES = {
+    sd: [{ z: -3, t: "−3", c: "mute", d: 1 }, { z: -2, t: "−2", c: "bad" }, { z: 0, t: "0", c: "acc", w: 2 }, { z: 2, t: "+2", c: "bad" }, { z: 3, t: "+3", c: "mute", d: 1 }],
+    pc: [{ z: -1.880794, t: "3", c: "bad" }, { z: -1.036433, t: "15", c: "mute", d: 1 }, { z: 0, t: "50", c: "acc", w: 2 }, { z: 1.036433, t: "85", c: "mute", d: 1 }, { z: 1.880794, t: "97", c: "bad" }]
+  };
   var WINS = { m6: { a: 0, b: 183, step: 1, ds: 1 }, y2: { a: 0, b: 730, step: 3, ds: 3 }, y5: { a: 730, b: 1826, step: 6, ds: 7 } };
   var lastPoint = null;
   function autoWin(day) { return day <= 183 ? "m6" : day <= 730 ? "y2" : "y5"; }
@@ -295,7 +310,7 @@ if (typeof document !== "undefined") (function () {
     winBtns.forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === state.win ? "true" : "false"); });
     var w = WINS[state.win], a = w.a, b = w.b;
     var svg = $("chart"), pw = svg.getBoundingClientRect().width || 420;
-    var W = Math.max(420, Math.round(pw / 1.25)), H = Math.round(Math.min(W * 0.68, 470)), ml = 40, mr = 24, mt = 10, mb = 42;
+    var W = Math.max(420, Math.round(pw / 1.25)), H = Math.round(Math.min(W * 0.68, 470)), ml = 40, mr = 28, mt = 10, mb = 42;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var M = state.sex === 1 ? WHO.M1 : WHO.M2, S = state.sex === 1 ? WHO.S1 : WHO.S2;
     var show = point && point.day >= a - 0.5 && point.day <= b + 0.5;
@@ -310,22 +325,28 @@ if (typeof document !== "undefined") (function () {
     for (var mo = Math.round(a / DAYS_PER_MONTH); mo * DAYS_PER_MONTH <= b + 1; mo += w.step) { var x = X(Math.min(b, Math.round(mo * DAYS_PER_MONTH))); g += "<line x1='" + x + "' x2='" + x + "' y1='" + mt + "' y2='" + (H - mb) + "' stroke='" + line + "' stroke-width='1'/><text x='" + x + "' y='" + (H - mb + 17) + "' font-size='15' text-anchor='middle' fill='" + mute + "'>" + mo + "</text>"; }
     g += "<text x='" + ((W + ml) / 2) + "' y='" + (H - 4) + "' font-size='15' text-anchor='middle' fill='" + mute + "'>Ηλικία (μήνες)</text>";
     g += "<text x='12' y='" + (H / 2) + "' font-size='15' text-anchor='middle' fill='" + mute + "' transform='rotate(-90 12 " + (H / 2) + ")'>cm</text>";
-    [-3, -2, 0, 2, 3].forEach(function (k) {
+    var cols = { acc: acc, bad: bad, mute: mute };
+    LINES[state.scale].forEach(function (Ln) {
+      var k = Ln.z, col = cols[Ln.c];
       var pts = []; for (var d = a; d < b; d += w.ds) pts.push(X(d).toFixed(1) + "," + Y(M[d] * (1 + S[d] * k)).toFixed(1));
       pts.push(X(b).toFixed(1) + "," + Y(M[b] * (1 + S[b] * k)).toFixed(1));
-      var col = k === 0 ? acc : (Math.abs(k) === 2 ? bad : mute);
-      g += "<polyline fill='none' stroke='" + col + "' stroke-width='" + (k === 0 ? 2 : 1.4) + "'" + (Math.abs(k) === 3 ? " stroke-dasharray='4 3'" : "") + " points='" + pts.join(" ") + "'/>";
-      g += "<text x='" + (W - mr + 3) + "' y='" + (Y(M[b] * (1 + S[b] * k)) + 5) + "' font-size='14' text-anchor='start' fill='" + col + "'>" + (k > 0 ? "+" : k < 0 ? "−" : "") + Math.abs(k) + "</text>";
+      g += "<polyline fill='none' stroke='" + col + "' stroke-width='" + (Ln.w || 1.4) + "'" + (Ln.d ? " stroke-dasharray='4 3'" : "") + " points='" + pts.join(" ") + "'/>";
+      g += "<text x='" + (W - mr + 3) + "' y='" + (Y(M[b] * (1 + S[b] * k)) + 5) + "' font-size='14' text-anchor='start' fill='" + col + "'>" + Ln.t + "</text>";
     });
     if (show) g += "<circle cx='" + X(point.day) + "' cy='" + Y(point.hc) + "' r='6' fill='" + css.getPropertyValue("--ink") + "' stroke='" + css.getPropertyValue("--card") + "' stroke-width='2'/>";
     svg.innerHTML = g;
   }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawChart(lastPoint); }, 120); });
+  $("scaleSeg").querySelectorAll("button").forEach(function (btn) { btn.addEventListener("click", function () {
+    state.scale = btn.dataset.v;
+    $("scaleSeg").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === btn ? "true" : "false"); });
+    update();
+  }); });
   $("winSeg").querySelectorAll("button").forEach(function (btn) { btn.addEventListener("click", function () {
     state.win = btn.dataset.v; state.winManual = true; drawChart(lastPoint);
   }); });
 
-  ["dob", "dom", "ay", "am", "ad", "hc", "gaw", "gad"].forEach(function (id) { $(id).addEventListener("input", update); });
+  ["dob", "dom", "ay", "am", "ad", "hc", "gaw", "gad"].forEach(function (id) { $(id).addEventListener("input", function () { state.winManual = false; update(); }); });
   update();
 })();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
