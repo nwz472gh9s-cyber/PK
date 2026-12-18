@@ -48,6 +48,7 @@
   svg { width:100%; height:auto; display:block; }
   ol { padding-left:20px; font-size:.85rem; } li { margin-bottom:4px; }
   .hidden { display:none !important; }
+  .printonly { display:none; }
   .mrow { display:grid; grid-template-columns:1fr 1fr 40px; gap:8px; align-items:end; margin-top:8px; }
   .mhead { margin-top:0; } .mhead + #mlist .mrow:first-child { margin-top:4px; }
   .xbtn, .addbtn, .pbtn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; font-size:1rem; cursor:pointer; }
@@ -64,7 +65,7 @@
   }
   @media print {
     .tabs, .addbtn, .pbtn, .xbtn, .chartsegs, details, .foot { display:none !important; }
-    body { background:#fff; } .card { border:0; }
+    body { background:#fff; } .card { border:0; } .printonly { display:block; }
   }
 </style>
 </head>
@@ -187,6 +188,7 @@
         <button type="button" data-v="all">0–18 ε.</button>
       </div>
     </div>
+    <p class="note printonly" id="printStamp"></p>
     <svg id="tchart" viewBox="0 0 420 330" role="img" aria-label="Διαχρονική καμπύλη περιμέτρου κεφαλής"></svg>
     <button type="button" class="pbtn" id="printBtn">Εκτύπωση ή αποθήκευση ως PDF</button>
     <p class="note">Οι μετρήσεις δεν αποθηκεύονται: χάνονται όταν κλείσεις ή ανανεώσεις τη σελίδα.</p>
@@ -218,7 +220,7 @@
     </ol>
     </details>
   </section>
-  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 2.0.</p>
+  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 2.1.</p>
 </main>
 
 <script>
@@ -523,7 +525,12 @@ if (typeof document !== "undefined") (function () {
     return row;
   }
   $("addM").addEventListener("click", function () { addRow().querySelector(".mdate").focus(); });
-  $("printBtn").addEventListener("click", function () { window.print(); });
+  function stamp() { // ημερομηνία ΗΗ/ΜΜ/ΕΕΕΕ και ώρα 24ωρη
+    var t = new Date();
+    $("printStamp").textContent = "Εκτύπωση: " + todayStr() + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+  }
+  window.addEventListener("beforeprint", stamp);
+  $("printBtn").addEventListener("click", function () { stamp(); window.print(); });
   addRow(); addRow(); addRow();
 
   function drawTrack() {
