@@ -67,6 +67,29 @@
     .tabs, .addbtn, .pbtn, .xbtn, .chartsegs, details, .foot { display:none !important; }
     body { background:#fff; } .card { border:0; } .printonly { display:block; }
   }
+
+  /* ---- μοντέρνα εμφάνιση ---- */
+  :root { --bg:#f3f5f9; --line:#e3e7ee; --acc:#2563eb; --accsoft:#e8efff; --shadow:0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06); }
+  body { font-family: "Inter", "Segoe UI Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .card { border:0; border-radius:18px; box-shadow:var(--shadow); padding:18px; margin-bottom:16px; }
+  h1 { font-weight:750; letter-spacing:-.02em; }
+  label { font-size:.8rem; font-weight:600; letter-spacing:.02em; text-transform:none; color:#6b7385; }
+  input { border:1.5px solid var(--line); border-radius:12px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+  input:focus { outline:none; border-color:var(--acc); box-shadow:0 0 0 4px var(--accsoft); }
+  .seg { background:#eef1f6; border:0; border-radius:12px; padding:4px; gap:4px; }
+  .seg button { border-radius:9px; font-weight:550; color:#4b5468; transition:background .15s, color .15s; }
+  .seg button[aria-pressed="true"] { background:#fff; color:var(--acc); box-shadow:0 1px 3px rgba(16,24,40,.12); }
+  .tabs { background:#e7ebf2; }
+  .tabs button[aria-pressed="true"] { background:var(--acc); color:#fff; }
+  .big { font-size:2.4rem; font-weight:750; letter-spacing:-.02em; }
+  .res > div { background:#f7f9fc; border-radius:14px; padding:12px 14px; }
+  .interp { display:inline-block; padding:6px 12px; border-radius:999px; font-size:.9rem; margin-top:12px; }
+  .interp.ok { background:#e7f6ec; } .interp.warn { background:#fdf0e6; } .interp.bad { background:#fdeaea; }
+  table { border-radius:12px; overflow:hidden; }
+  th { background:#f7f9fc; font-weight:600; color:#4b5468; border-top:0; }
+  .addbtn, .pbtn, .xbtn { border:1.5px dashed var(--line); border-radius:12px; }
+  .pbtn { border-style:solid; background:var(--accsoft); border-color:transparent; }
+  details summary { font-weight:600; }
 </style>
 </head>
 <body>
@@ -220,7 +243,7 @@
     </ol>
     </details>
   </section>
-  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 2.1.</p>
+  <p class="foot"><strong>Μη πιστοποιημένο εργαλείο</strong>, όχι ιατροτεχνολογικό προϊόν· η κλινική κρίση υπερισχύει. Δεν αποθηκεύεται και δεν αποστέλλεται κανένα δεδομένο· η συσκευή κρατά μόνο αντίγραφο της σελίδας για χρήση χωρίς σήμα. Έκδοση 2.2.</p>
 </main>
 
 <script>
@@ -422,6 +445,12 @@ if (typeof document !== "undefined") (function () {
       g += "<line x1='" + x5 + "' x2='" + x5 + "' y1='" + mt + "' y2='" + (H - mb) + "' stroke='" + col.mute + "' stroke-dasharray='2 4' stroke-width='1'/>";
       g += "<text x='" + (x5 - 4) + "' y='" + (mt + 14) + "' font-size='12' text-anchor='end' fill='" + col.mute + "'>WHO</text><text x='" + (x5 + 4) + "' y='" + (mt + 14) + "' font-size='12' fill='" + col.mute + "'>Φλάνδρα</text>";
     }
+    (function () { // σκιασμένη ζώνη ανάμεσα στις ακραίες γραμμές
+      var zl = o.scale === "pc" ? [-1.880794, 1.880794] : [-2, 2], top = [], bot = [];
+      for (var d = a; d <= b; d += w.ds * 2) { top.push(X(d).toFixed(1) + "," + Y(L(d, zl[1])).toFixed(1)); bot.unshift(X(d).toFixed(1) + "," + Y(L(d, zl[0])).toFixed(1)); }
+      top.push(X(b).toFixed(1) + "," + Y(L(b, zl[1])).toFixed(1)); bot.unshift(X(b).toFixed(1) + "," + Y(L(b, zl[0])).toFixed(1));
+      g += "<polygon points='" + top.concat(bot).join(" ") + "' fill='#2563eb' fill-opacity='0.06' stroke='none'/>";
+    })();
     LINES[o.scale].forEach(function (Ln) {
       var ps = [];
       for (var d = a; d < b; d += w.ds) {
